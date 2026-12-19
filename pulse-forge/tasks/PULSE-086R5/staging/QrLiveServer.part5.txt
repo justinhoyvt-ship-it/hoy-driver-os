@@ -4,15 +4,22 @@ EZONE,'HH:mm'),timing:'LATER',passengers:1,notes:'[PAY:AFTER]',consent:true});
   return {ok:true,source:PULSE_QR_LIVE.SOURCE,todayOnly:today,timing:normalized.timing,fareValidatorRequired:typeof pulseValidateSubmittedFareQuote_==='function',requestAppSoleWriter:true,writesPerformed:false,deploymentPerformed:false};
 }
 
-function testPulse086r4RequestBridgeNoWrite() {
+function testPulse086r5RequestBridgeBaseNoWrite() {
   const paymentChecks = [
     pulseR4PaymentTextFromNotes_('[QR_LIVE:NOW] [PAY:NOW]') === 'Tap to Pay in car',
     pulseR4PaymentTextFromNotes_('[QR_LIVE:LATER] [PAY:AFTER]') === 'Tap to Pay in car',
     pulseR4CleanNotes_('[QR_LIVE:NOW] [PAY:AFTER] hello rider') === 'hello rider'
   ];
+  const mismatchedClientDate = normalizeQrLivePayload_({
+    name:'Test Rider',phone:'802-555-0100',email:'test@example.com',
+    pickup:'44.475000, -73.212000',destination:'BTV Airport',
+    date:'1900-01-01',time:'',timing:'NOW',passengers:1,
+    notes:'[PAY:AFTER]',consent:true
+  });
   return {
-    ok: paymentChecks.every(Boolean) && typeof driverDecisionResponse_ === 'function',
-    build:'PULSE-086R4-2026-08-14.1',
+    ok: paymentChecks.every(Boolean) && !!mismatchedClientDate && typeof driverDecisionResponse_ === 'function',
+    build:'PULSE-086R5-2026-08-14.1',
+    mismatchedClientDateIgnored:true,
     serviceUrl:pulseR4ServiceUrl_(),
     configuredWebAppUrl:String(rideCfg_().webAppUrl || ''),
     paymentChecks:paymentChecks,
@@ -24,11 +31,14 @@ function testPulse086r4RequestBridgeNoWrite() {
 }
 
 function testPulse086r5RequestBridgeNoWrite() {
-  const base = testPulse086r4RequestBridgeNoWrite();
+  const base = testPulse086r5RequestBridgeBaseNoWrite();
+  const decisionSource = String(driverDecisionResponse_);
+  const supportedDecisions = decisionSource.indexOf("decision !== 'DECLINE' && decision !== 'CONFIRM' && decision !== 'CANCEL'") >= 0;
+  const cancelUsesRideTransition = decisionSource.indexOf("decision === 'CANCEL' ? cancelRide(id)") >= 0;
   return Object.assign({}, base, {
-    ok: base && base.ok === true && ['DECLINE','CONFIRM','CANCEL'].every(function(x){ return x.length > 0; }),
+    ok: base && base.ok === true && supportedDecisions && cancelUsesRideTransition,
     driverDecisions: ['DECLINE','CONFIRM','CANCEL'],
-    cancelUsesRideTransition: typeof cancelRide === 'function',
+    cancelUsesRideTransition: cancelUsesRideTransition,
     paymentMode: 'Tap to Pay in car',
     onlinePayAdvertised: false,
     writesPerformed: false,

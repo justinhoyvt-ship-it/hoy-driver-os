@@ -21,8 +21,8 @@ const readme=read(path.join(task,'README.md'));
 
 const expected={
   client:'e07803fae1ec8522941e5b84566c6d52dc6de9973e6db41090f934a358ffd68e',
-  qr:'62bb4ea32f9fe9ca9f841dab6f4906a9fae7f4d996c5562d89f92429d7941c67',
-  qrServer:'40de50b6c619edbd93f7c8cd01cd4fbda38b4e4d7ac890d1eeeca014f78dd3da',
+  qr:'433555bca38266e13d5d9b6ce3036d62cd536aea14fd91b6dda4e8c50c2dd2fe',
+  qrServer:'3519b999a741c99bc87b8c7d31573f432d12b6110128b47a790b301beb56c920',
   hoyServer:'a49e9cdab6362cf645f6d1dd9d014be14a3dc37ed8f66c6444d288ca8c8c5f28'
 };
 check(sha(client)===expected.client,'driver client artifact hash mismatch');
@@ -48,7 +48,9 @@ for(const marker of [
   'Pay in the car with Tap to Pay',"payment='AFTER'","marker='[PAY:'+payment+']'",'Payment: Tap to Pay in car',
   '>Now</button>','>Later today</button>','pulseGetFareQuote','submitQrLiveRide(data)'
 ]) check(qr.includes(marker),'QR form marker missing: '+marker);
-check(!qr.includes('Pay now'),'QR form must not advertise Pay Now');
+check(!/\bpay\s*now\b/i.test(qr),'QR form must not advertise Pay Now');
+check(!/\bdate\s*:\s*today\b/.test(qr),'QR form must not send a device-local date');
+check(!/payload\.date/.test(qrServer),'QR server must not trust a client-supplied date');
 check(!qr.includes('payNowBtn'),'QR form must not contain Pay Now control');
 
 for(const marker of [
@@ -57,6 +59,8 @@ for(const marker of [
   "decision === 'CANCEL' ? cancelRide(id)",
   "paymentMode: 'Tap to Pay in car'",
   'onlinePayAdvertised: false',
+  'mismatchedClientDateIgnored:true',
+  'build:\'PULSE-086R5-2026-08-14.1\'',
   'function testPulse086r5RequestBridgeNoWrite()'
 ]) check(qrServer.includes(marker),'QR server marker missing: '+marker);
 for(const marker of ["action=driver-decision","action: 'driver-decision'","decision: 'CANCEL'",'function testPulse086r5ServerNoWrite()']) check(hoyServer.includes(marker),'Hoy server marker missing: '+marker);

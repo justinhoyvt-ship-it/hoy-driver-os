@@ -60,7 +60,6 @@ function normalizeQrLivePayload_(payload) {
   const notes = /\[PAY:(NOW|AFTER)\]/i.test(rawNotes) ? rawNotes.replace(/\[PAY:NOW\]/ig, '[PAY:AFTER]') : '[PAY:AFTER]' + (rawNotes ? ' ' + rawNotes : '');
   const timing = qrLiveTiming_(payload.timing);
   const today = qrLiveToday_();
-  const submittedDate = String(payload.date || today).trim();
   const pickupLatRaw = String(payload.pickupLat == null ? '' : payload.pickupLat).trim();
   const pickupLngRaw = String(payload.pickupLng == null ? '' : payload.pickupLng).trim();
   const pickupLatNumber = Number(pickupLatRaw);
@@ -68,7 +67,6 @@ function normalizeQrLivePayload_(payload) {
   const hasPickupCoordinates = !!pickupLatRaw && !!pickupLngRaw && Number.isFinite(pickupLatNumber) && pickupLatNumber >= -90 && pickupLatNumber <= 90 && Number.isFinite(pickupLngNumber) && pickupLngNumber >= -180 && pickupLngNumber <= 180;
   if (!name || !phone || !email || !pickup || !destination) throw new Error('Name, phone, email, pickup, and destination are required.');
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('That email address does not look right.');
-  if (submittedDate !== today) throw new Error('QR rides are available for today only.');
   const now = new Date();
   let pickupAt;
   if (timing === 'NOW') pickupAt = now;

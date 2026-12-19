@@ -14,7 +14,6 @@ ne">Phone</label><input id="phone" type="tel" autocomplete="tel"></div><div><lab
 (function(){
   'use strict';
   var $=function(id){return document.getElementById(id)},requestToken='',testMode=false,requestOpen=false,timing='NOW',payment='AFTER',pickupLat='',pickupLng='',quote=null,quoteFingerprint='',fareTimer=null,suggestionTimers={},suggestionSeq={pickup:0,destination:0};
-  var d=new Date(),yyyy=d.getFullYear(),mm=String(d.getMonth()+1).padStart(2,'0'),dd=String(d.getDate()).padStart(2,'0'),today=yyyy+'-'+mm+'-'+dd;
   function error(m){$('error').textContent=m;$('error').classList.add('show')}function clearError(){$('error').classList.remove('show')}
   function setTiming(v){timing=v;$('nowBtn').classList.toggle('active',v==='NOW');$('laterBtn').classList.toggle('active',v==='LATER');$('laterFields').classList.toggle('show',v==='LATER');invalidate();scheduleFare()}
   $('nowBtn').onclick=function(){setTiming('NOW')};$('laterBtn').onclick=function(){setTiming('LATER')};
