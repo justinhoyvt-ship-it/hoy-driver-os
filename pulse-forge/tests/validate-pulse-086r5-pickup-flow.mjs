@@ -20,7 +20,7 @@ const hoyServer=read(path.join(root,'apps-script/hoy-driver-os-writer/Pulse086R5
 const readme=read(path.join(task,'README.md'));
 
 const expected={
-  client:'e07803fae1ec8522941e5b84566c6d52dc6de9973e6db41090f934a358ffd68e',
+  client:'3fce0cf612a69d139cec7e38964456b915b4edb97a2e2c39b07bf5177a8a72f5',
   qr:'433555bca38266e13d5d9b6ce3036d62cd536aea14fd91b6dda4e8c50c2dd2fe',
   qrServer:'3519b999a741c99bc87b8c7d31573f432d12b6110128b47a790b301beb56c920',
   hoyServer:'a49e9cdab6362cf645f6d1dd9d014be14a3dc37ed8f66c6444d288ca8c8c5f28'
